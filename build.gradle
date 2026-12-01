@@ -10,10 +10,15 @@ version = project.findProperty('releaseVersion') ?: '0.0.1-SNAPSHOT'
 description = 'Spring OpenAPI Aggregator'
 
 java {
-    sourceCompatibility = '17'
-    targetCompatibility = '17'
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
     withJavadocJar()
     withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
 }
 
 subprojects {
@@ -21,8 +26,9 @@ subprojects {
         apply plugin: 'jacoco'
 
         java {
-            sourceCompatibility = '17'
-            targetCompatibility = '17'
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(17)
+            }
         }
 
         tasks.withType(JavaCompile).configureEach {
