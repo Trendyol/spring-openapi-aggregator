@@ -1,10 +1,13 @@
 plugins {
     id 'java-library'
+    id 'jacoco'
+    id 'maven-publish'
+    id 'signing'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'com.trendyol'
-version = '0.0.1'
+version = project.findProperty('releaseVersion') ?: '0.0.1-SNAPSHOT'
 description = 'Spring OpenAPI Aggregator'
 
 java {
@@ -16,6 +19,8 @@ java {
 
 subprojects {
     plugins.withId('java') {
+        apply plugin: 'jacoco'
+
         java {
             sourceCompatibility = '17'
             targetCompatibility = '17'
@@ -23,6 +28,10 @@ subprojects {
 
         tasks.withType(JavaCompile).configureEach {
             options.release = 17
+        }
+
+        tasks.withType(Test).configureEach {
+            finalizedBy jacocoTestReport
         }
     }
 }
@@ -74,6 +83,109 @@ sourceSets {
 
 test {
     useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+jacoco {
+    toolVersion = '0.8.13'
+}
+
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+
+            pom {
+                name = 'Spring OpenAPI Aggregator'
+                description = project.description
+                url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://github.com/Trendyol/spring-openapi-aggregator/blob/main/LICENSE'
+                    }
+                }
+
+                scm {
+                    connection = 'scm:git:git://github.com/Trendyol/spring-openapi-aggregator.git'
+                    developerConnection = 'scm:git:ssh://github.com/Trendyol/spring-openapi-aggregator.git'
+                    url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+                }
+            }
+        }
+    }
+
+    repositories {
+        maven {
+            name = 'MavenCentral'
+            url = uri(findProperty('mavenCentralUrl') ?: 'https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/')
+            credentials {
+                username = findProperty('mavenCentralUsername')
+                password = findProperty('mavenCentralPassword')
+            }
+        }
+    }
+}
+
+signing {
+    def signingKey = findProperty('signingInMemoryKey')
+    def signingPassword = findProperty('signingInMemoryKeyPassword')
+    if (signingKey && signingPassword) {
+        useInMemoryPgpKeys(signingKey, signingPassword)
+    }
+    sign publishing.publications
+}
+
+subprojects {
+    plugins.withId('java') {
+        apply plugin: 'maven-publish'
+        apply plugin: 'signing'
+
+        publishing {
+            publications {
+                maven(MavenPublication) {
+                    from components.java
+
+                    pom {
+                        name = project.name
+                        description = rootProject.description
+                        url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+                        licenses {
+                            license {
+                                name = 'MIT License'
+                                url = 'https://github.com/Trendyol/spring-openapi-aggregator/blob/main/LICENSE'
+                            }
+                        }
+                        scm {
+                            connection = 'scm:git:git://github.com/Trendyol/spring-openapi-aggregator.git'
+                            developerConnection = 'scm:git:ssh://github.com/Trendyol/spring-openapi-aggregator.git'
+                            url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+                        }
+                    }
+                }
+            }
+            repositories {
+                maven {
+                    name = 'MavenCentral'
+                    url = uri(findProperty('mavenCentralUrl') ?: 'https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/')
+                    credentials {
+                        username = findProperty('mavenCentralUsername')
+                        password = findProperty('mavenCentralPassword')
+                    }
+                }
+            }
+        }
+
+        signing {
+            def signingKey = findProperty('signingInMemoryKey')
+            def signingPassword = findProperty('signingInMemoryKeyPassword')
+            if (signingKey && signingPassword) {
+                useInMemoryPgpKeys(signingKey, signingPassword)
+            }
+            sign publishing.publications
+        }
+    }
 }
 
 dependencyManagement {
