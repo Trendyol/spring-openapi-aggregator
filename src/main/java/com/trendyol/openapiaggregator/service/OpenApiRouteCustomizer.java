@@ -82,7 +82,7 @@ public class OpenApiRouteCustomizer {
                 return createEmptyOpenApiSpec();
             }
 
-            ObjectNode mergedSpec = normalizeToOpenApi3(readObjectNode(serviceDocs.getFirst().getApiDocs()));
+            ObjectNode mergedSpec = normalizeToOpenApi3(readObjectNode(serviceDocs.get(0).getApiDocs()));
 
             updateInfoSection(mergedSpec);
 
@@ -95,7 +95,7 @@ public class OpenApiRouteCustomizer {
                 mergedPaths = (ObjectNode) pathsNode;
             }
 
-            prefixOperationIdsInPaths(mergedPaths, serviceDocs.getFirst().getServiceName());
+            prefixOperationIdsInPaths(mergedPaths, serviceDocs.get(0).getServiceName());
 
             ObjectNode mergedComponents = ensureNode(mergedSpec, COMPONENTS);
             ObjectNode mergedSchemas = ensureNode(mergedComponents, SCHEMAS);

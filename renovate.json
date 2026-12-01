@@ -10,6 +10,10 @@
   "dependencyDashboard": true,
   "packageRules": [
     {
+      "description": "Hold newly published package versions for 7 days before proposing updates",
+      "minimumReleaseAge": "7 days"
+    },
+    {
       "matchManagers": ["gradle"],
       "matchPackageNames": [
         "/org.springframework.*/",
