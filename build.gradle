@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.trendyol'
-version = project.findProperty('releaseVersion') ?: '0.0.1-SNAPSHOT'
+version = project.findProperty('releaseVersion') ?: '0.1.0-SNAPSHOT'
 description = 'Spring OpenAPI Aggregator'
 
 java {
