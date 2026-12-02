@@ -13,8 +13,6 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(17)
     }
-    withJavadocJar()
-    withSourcesJar()
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -95,6 +93,15 @@ jacoco {
     toolVersion = '0.8.13'
 }
 
+publishing {
+    publications.withType(MavenPublication).configureEach {
+        versionMapping {
+            usage('java-api') { fromResolutionOf('runtimeClasspath') }
+            usage('java-runtime') { fromResolutionResult() }
+        }
+    }
+}
+
 mavenPublishing {
     publishToMavenCentral()
     signAllPublications()
@@ -122,6 +129,15 @@ mavenPublishing {
 subprojects {
     plugins.withId('java') {
         apply plugin: 'com.vanniktech.maven.publish'
+
+        project.extensions.configure(PublishingExtension) { publishing ->
+            publishing.publications.withType(MavenPublication).configureEach {
+                versionMapping {
+                    usage('java-api') { fromResolutionOf('runtimeClasspath') }
+                    usage('java-runtime') { fromResolutionResult() }
+                }
+            }
+        }
 
         mavenPublishing {
             publishToMavenCentral()
