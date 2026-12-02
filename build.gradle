@@ -1,28 +1,42 @@
 plugins {
     id 'java-library'
+    id 'jacoco'
+    id 'com.vanniktech.maven.publish' version '0.37.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'com.trendyol'
-version = '0.0.1'
+version = project.findProperty('releaseVersion') ?: '0.1.0-SNAPSHOT'
 description = 'Spring OpenAPI Aggregator'
 
 java {
-    sourceCompatibility = '17'
-    targetCompatibility = '17'
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
     withJavadocJar()
     withSourcesJar()
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
 subprojects {
     plugins.withId('java') {
+        apply plugin: 'jacoco'
+
         java {
-            sourceCompatibility = '17'
-            targetCompatibility = '17'
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(17)
+            }
         }
 
         tasks.withType(JavaCompile).configureEach {
             options.release = 17
+        }
+
+        tasks.withType(Test).configureEach {
+            finalizedBy jacocoTestReport
         }
     }
 }
@@ -74,6 +88,63 @@ sourceSets {
 
 test {
     useJUnitPlatform()
+    finalizedBy jacocoTestReport
+}
+
+jacoco {
+    toolVersion = '0.8.13'
+}
+
+mavenPublishing {
+    publishToMavenCentral()
+    signAllPublications()
+
+    pom {
+        name = 'Spring OpenAPI Aggregator'
+        description = project.description
+        url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+
+        licenses {
+            license {
+                name = 'MIT License'
+                url = 'https://github.com/Trendyol/spring-openapi-aggregator/blob/main/LICENSE'
+            }
+        }
+
+        scm {
+            connection = 'scm:git:git://github.com/Trendyol/spring-openapi-aggregator.git'
+            developerConnection = 'scm:git:ssh://github.com/Trendyol/spring-openapi-aggregator.git'
+            url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+        }
+    }
+}
+
+subprojects {
+    plugins.withId('java') {
+        apply plugin: 'com.vanniktech.maven.publish'
+
+        mavenPublishing {
+            publishToMavenCentral()
+            signAllPublications()
+
+            pom {
+                name = project.name
+                description = rootProject.description
+                url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+                licenses {
+                    license {
+                        name = 'MIT License'
+                        url = 'https://github.com/Trendyol/spring-openapi-aggregator/blob/main/LICENSE'
+                    }
+                }
+                scm {
+                    connection = 'scm:git:git://github.com/Trendyol/spring-openapi-aggregator.git'
+                    developerConnection = 'scm:git:ssh://github.com/Trendyol/spring-openapi-aggregator.git'
+                    url = 'https://github.com/Trendyol/spring-openapi-aggregator'
+                }
+            }
+        }
+    }
 }
 
 dependencyManagement {

@@ -2,13 +2,16 @@ name: Security Gates
 
 on:
   push:
-    branches: [main, master]
+    branches: [ main ]
   pull_request:
-    branches: [main, master]
+    branches: [ main ]
+
+permissions: {}
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - name: Validate Workflow
         run: echo "Validation successful"
